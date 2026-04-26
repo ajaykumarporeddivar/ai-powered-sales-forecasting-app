@@ -1,0 +1,203 @@
+import { useState } from 'react';
+import clsx from 'clsx';
+import { ArrowUpIcon } from 'lucide-react';
+import { createStyles, StylesProvider } from '@nextui-org/nextrui';
+import Input from '@/components/ui/Input';
+import Button from '@/components/ui/Button';
+import toast from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+
+interface CreateEntityFormProps {
+  onSubmit: (data: { title: string; parties: string[]; value: string; type: string; deadline: string; notes: string }) => void;
+}
+
+const initialFormValues = {
+  title: '',
+  parties: ['', '', ''],
+  value: '',
+  type: '',
+  deadline: '',
+  notes: '',
+  status: 'pending',
+};
+
+export default function CreateEntityForm({ onSubmit }: CreateEntityFormProps) {
+  const [formValues, setFormValues] = useState(initialFormValues);
+  const [isLoaded, setIsLoaded] = useState(false);
+  const [status, setStatus] = useState(Status | null | undefined);
+  const [filterState, setFilterState] = useState<FilterState>({
+    search: '',
+    status: null,
+    dateRange: null,
+  });
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const { title, parties, value, type, deadline, notes, status } = formValues;
+
+    try {
+      await onSubmit({
+        title,
+        parties,
+        value: Number(value),
+        type,
+        deadline,
+        notes,
+        status,
+      });
+      setFormValues(initialFormValues);
+      setIsLoaded(true);
+      toast.success('Entity created successfully!');
+    } catch (error) {
+      console.error(error);
+    }
+    setIsLoaded(true);
+    setStatus(null);
+  };
+
+  const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setFormValues({ ...formValues, [event.target.name]: event.target.type === 'checkbox' ? event.target.checked : event.target.value });
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className={clsx('w-full max-w-sm p-4 bg-slate-200 rounded-lg')}>
+      <div className="mb-4">
+        <label className="block text-sm font-medium text-gray-600">Title</label>
+        <input
+          type="text"
+          name="title"
+          value={formValues.title}
+          onChange={handleInputChange}
+          className="block w-full p-2 text-sm text-gray-600 rounded-lg"
+        />
+      </div>
+      <div className="mb-4">
+        <label className="block text-sm font-medium text-gray-600">Parties</label>
+        <div className="grid grid-cols-3 gap-2">
+          <Input
+            type="text"
+            name="parties"
+            value={formValues.parties[0]}
+            onChange={(event) => handleInputChange(event)}
+            className="bg-white rounded-lg p-2 w-full col-span-1"
+            placeholder="Party 1"
+          />
+          <Input
+            type="text"
+            name="parties"
+            value={formValues.parties[1]}
+            onChange={(event) => handleInputChange(event)}
+            className="bg-white rounded-lg p-2 w-full col-span-1"
+            placeholder="Party 2"
+          />
+          <Input
+            type="text"
+            name="parties"
+            value={formValues.parties[2]}
+            onChange={(event) => handleInputChange(event)}
+            className="bg-white rounded-lg p-2 w-full col-span-1"
+            placeholder="Party 3"
+          />
+        </div>
+      </div>
+      <div className="mb-4">
+        <label className="block text-sm font-medium text-gray-600">Value</label>
+        <input
+          type="number"
+          name="value"
+          value={formValues.value}
+          onChange={handleInputChange}
+          className="block w-full p-2 text-sm text-gray-600 rounded-lg"
+        />
+      </div>
+      <div className="mb-4">
+        <label className="block text-sm font-medium text-gray-600">Type</label>
+        <div className="grid grid-cols-2 gap-2">
+          <Button
+            type="button"
+            activeColor="gray-500"
+            className={clsx('bg-gray-200 rounded-lg py-2 px-4 text-sm')}
+            onClick={() => {
+              setFormValues({ ...formValues, type: 'Contract' });
+            }}
+          >
+            Contract
+          </Button>
+          <Button
+            type="button"
+            activeColor="gray-500"
+            className={clsx('bg-gray-200 rounded-lg py-2 px-4 text-sm')}
+            onClick={() => {
+              setFormValues({ ...formValues, type: 'Purchase Order' });
+            }}
+          >
+            Purchase Order
+          </Button>
+        </div>
+      </div>
+      <div className="mb-4">
+        <label className="block text-sm font-medium text-gray-600">Deadline</label>
+        <input
+          type="date"
+          name="deadline"
+          value={formValues.deadline}
+          onChange={handleInputChange}
+          className="block w-full p-2 text-sm text-gray-600 rounded-lg"
+        />
+      </div>
+      <div className="mb-4">
+        <label className="block text-sm font-medium text-gray-600">Notes</label>
+        <textarea
+          name="notes"
+          value={formValues.notes}
+          onChange={handleInputChange}
+          className="block w-full p-2 text-sm text-gray-600 rounded-lg"
+        />
+      </div>
+      <div className="mb-4">
+        <label className="block text-sm font-medium text-gray-600">Status</label>
+        <div className="grid grid-cols-3 gap-2">
+          <Button
+            type="button"
+            activeColor="gray-500"
+            className={clsx('bg-gray-200 rounded-lg py-2 px-4 text-sm')}
+            onClick={() => {
+              setStatus('pending');
+            }}
+          >
+            Pending
+          </Button>
+          <Button
+            type="button"
+            activeColor="gray-500"
+            className={clsx('bg-gray-200 rounded-lg py-2 px-4 text-sm')}
+            onClick={() => {
+              setStatus('approved');
+            }}
+          >
+            Approved
+          </Button>
+          <Button
+            type="button"
+            activeColor="gray-500"
+            className={clsx('bg-gray-200 rounded-lg py-2 px-4 text-sm')}
+            onClick={() => {
+              setStatus('rejected');
+            }}
+          >
+            Rejected
+          </Button>
+        </div>
+      </div>
+      <div className={clsx('flex justify-end')}>
+        <Button
+          type="submit"
+          activeColor="gray-500"
+          className={clsx('bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded')}
+        >
+          Create Entity
+        </Button>
+      </div>
+    </form>
+  );
+}

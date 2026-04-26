@@ -1,0 +1,24 @@
+module.exports = {
+  content: ["./src/**/*.{ts,tsx}"],
+  theme: {
+    extend: {
+      colors: {
+        primary: '#3498db',
+        secondary: '#2ecc71',
+        success: '#1abc9c',
+        warning: '#f1c40f',
+        danger: '#e74c3c',
+        light: '#f7f7f7',
+        dark: '#333'
+      },
+      borderRadius: {
+        lg: '10px',
+        sm: '5px'
+      },
+      fontFamily: {
+        sans: ['Open Sans', 'sans-serif']
+      }
+    }
+  },
+  plugins: []
+}

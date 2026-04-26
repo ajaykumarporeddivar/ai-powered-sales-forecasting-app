@@ -1,0 +1,127 @@
+import { useState, useEffect } from 'react';
+import { useClient } from 'next-client';
+import clsx from 'clsx';
+import { FiChartBar, FiEdit } from 'lucide-react';
+import { tailwindMerge } from 'tailwind-merge';
+import { AiForecastType, AiForecastItem } from '@/lib/data';
+
+type AiForecastFormData = {
+  model: string;
+  inputs: any[];
+};
+
+const AiForecastingPage = () => {
+  const client = useClient();
+  const [data, setData] = useState<AiForecastType[]>([]);
+  const [formData, setFormData] = useState({
+    model: '',
+    inputs: [],
+  });
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    try {
+      const response = await client.post('/api/ai-forecasting', formData);
+      setData([response.data]);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  useEffect(() => {
+    const handleRouteChange = () => {
+      const feature = window.location.pathname.split('/').pop();
+      if (feature === 'ai-forecasting') {
+        // load data from api
+      }
+    };
+    window.addEventListener('routeChangeComplete', handleRouteChange);
+    return () => {
+      window.removeEventListener('routeChangeComplete', handleRouteChange);
+    };
+  }, []);
+
+  const handleInputChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
+    setFormData({ ...formData, model: event.target.value });
+  };
+
+  const handleInputChanges = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = event.target;
+    const newInputs = [...formData.inputs];
+    const index = newInputs.findIndex((item) => item.name === name);
+    if (index !== -1) {
+      newInputs[index] = { name, value };
+    } else {
+      newInputs.push({ name, value });
+    }
+    setFormData({ ...formData, inputs: newInputs });
+  };
+
+  return (
+    <div className="max-w-md mx-auto p-4 bg-white rounded-sm shadow-sm">
+      <h2 className="text-lg font-bold mb-4">AI-Powered Forecasting</h2>
+      <form onSubmit={handleSubmit}>
+        <div className="mb-4">
+          <select
+            value={formData.model}
+            onChange={handleInputChange}
+            className="w-full p-2 border border-gray-300 rounded-sm"
+          >
+            <option value="">Select Model</option>
+            <option value="linear">Linear</option>
+            <option value="logistic">Logistic</option>
+          </select>
+        </div>
+        <div className="mb-4">
+          {formData.inputs.map((input, index) => (
+            <div key={index} className="mb-2">
+              <input
+                type="text"
+                name={input.name}
+                value={input.value}
+                onChange={handleInputChanges}
+                className={tailwindMerge(
+                  'w-full p-2 border border-gray-300 rounded-sm',
+                  {
+                    'bg-red-500': !input.value,
+                  }
+                )}
+                placeholder={`Input ${index + 1}`}
+              />
+              {Boolean(input.value) && <p>Input value</p>}
+            </div>
+          ))}
+          <button
+            type="button"
+            className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-sm"
+            onClick={() => setFormData({ ...formData, inputs: [...formData.inputs, { name: '', value: '' }] })}
+          >
+            Add Input
+          </button>
+        </div>
+        <button
+          type="submit"
+          className={tailwindMerge(
+            'bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-sm',
+            {
+              'pointer-events-none': !Boolean(formData.model) || !formData.inputs.length,
+            }
+          )}
+          disabled={!Boolean(formData.model) || !formData.inputs.length}
+        >
+          Run Forecast
+        </button>
+      </form>
+      <div className="mt-4">
+        {data.map((item) => (
+          <div key={item.id} className="bg-gray-100 p-2 rounded-sm mb-2">
+            <p>{item.title}</p>
+            <p>{item.content}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+export default AiForecastingPage;

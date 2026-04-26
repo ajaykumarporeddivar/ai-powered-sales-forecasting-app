@@ -1,0 +1,105 @@
+import { useState, useEffect } from 'react';
+import { useClient } from 'next-client';
+import clsx from 'clsx';
+import { FiDownload, FiUpload } from 'lucide-react';
+import { tailwindMerge } from 'tailwind-merge';
+
+type DataIngestionFormData = {
+  data_source: string;
+  file: File;
+};
+
+const DataIngestionPage = () => {
+  const client = useClient();
+  const [data, setData] = useState([]);
+  const [formData, setFormData] = useState({
+    data_source: '',
+    file: null,
+  });
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    try {
+      const response = await client.post('/api/data-ingestion', formData);
+      setData([response.data]);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  useEffect(() => {
+    const handleRouteChange = () => {
+      const feature = window.location.pathname.split('/').pop();
+      if (feature === 'data-ingestion') {
+        // load data from api
+      }
+    };
+    window.addEventListener('routeChangeComplete', handleRouteChange);
+    return () => {
+      window.removeEventListener('routeChangeComplete', handleRouteChange);
+    };
+  }, []);
+
+  const handleInputChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
+    setFormData({ ...formData, data_source: event.target.value });
+  };
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setFormData({ ...formData, file: event.target.files[0] });
+  };
+
+  return (
+    <div className="max-w-md mx-auto p-4 bg-white rounded-sm shadow-sm">
+      <h2 className="text-lg font-bold mb-4">Data Ingestion</h2>
+      <form onSubmit={handleSubmit}>
+        <div className="mb-4">
+          <select
+            value={formData.data_source}
+            onChange={handleInputChange}
+            className="w-full p-2 border border-gray-300 rounded-sm"
+          >
+            <option value="">Select Data Source</option>
+            <option value="csv">CSV</option>
+            <option value="json">JSON</option>
+          </select>
+        </div>
+        <div className="mb-4">
+          <input
+            type="file"
+            accept=".csv, .json"
+            onChange={handleFileChange}
+            className={tailwindMerge(
+              'w-full p-2 border border-gray-300 rounded-sm',
+              {
+                'bg-blue-500': formData.file,
+              }
+            )}
+          />
+          {Boolean(formData.file) && <p>File selected</p>}
+        </div>
+        <button
+          type="submit"
+          className={tailwindMerge(
+            'bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-sm',
+            {
+              'pointer-events-none': !Boolean(formData.file) || !Boolean(formData.data_source),
+            }
+          )}
+          disabled={!Boolean(formData.file) || !Boolean(formData.data_source)}
+        >
+          Ingest Data
+        </button>
+      </form>
+      <div className="mt-4">
+        {data.map((item) => (
+          <div key={item.id} className="bg-gray-100 p-2 rounded-sm mb-2">
+            <p>{item.title}</p>
+            <p>{item.content}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+export default DataIngestionPage;

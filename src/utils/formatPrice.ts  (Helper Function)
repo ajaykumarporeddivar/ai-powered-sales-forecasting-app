@@ -1,0 +1,12 @@
+import { format } from 'pluralize';
+
+export function formatPrice(price: number | string, locales?: string) {
+  if (!(price instanceof Number)) {
+    price = parseFloat(price as string);
+  }
+  if (isNaN(price)) {
+    throw new Error('Invalid price value');
+  }
+
+  return new Intl.NumberFormat(locales).format(price);
+}
